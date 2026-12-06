@@ -32,6 +32,8 @@
             btnToggleCircle = new Button();
             btnMoveCircle = new Button();
             btnDragCircle = new Button();
+            btnConnectorTest = new Button();
+            btnAddCircles = new Button();
             SuspendLayout();
             // 
             // btnDrawCircle
@@ -78,11 +80,35 @@
             btnDragCircle.UseVisualStyleBackColor = true;
             btnDragCircle.Click += btnDragCircle_Click;
             // 
+            // btnConnectorTest
+            // 
+            btnConnectorTest.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnConnectorTest.Location = new Point(12, 93);
+            btnConnectorTest.Name = "btnConnectorTest";
+            btnConnectorTest.Size = new Size(171, 75);
+            btnConnectorTest.TabIndex = 0;
+            btnConnectorTest.Text = "Connector";
+            btnConnectorTest.UseVisualStyleBackColor = true;
+            btnConnectorTest.Click += btnConnect_Click;
+            // 
+            // btnAddCircles
+            // 
+            btnAddCircles.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnAddCircles.Location = new Point(718, 12);
+            btnAddCircles.Name = "btnAddCircles";
+            btnAddCircles.Size = new Size(171, 75);
+            btnAddCircles.TabIndex = 0;
+            btnAddCircles.Text = "Add Circles";
+            btnAddCircles.UseVisualStyleBackColor = true;
+            btnAddCircles.Click += btnAddCircle_Click;
+            // 
             // TestHub
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(901, 450);
+            Controls.Add(btnConnectorTest);
+            Controls.Add(btnAddCircles);
             Controls.Add(btnDragCircle);
             Controls.Add(btnMoveCircle);
             Controls.Add(btnToggleCircle);
@@ -99,5 +125,7 @@
         private Button btnToggleCircle;
         private Button btnMoveCircle;
         private Button btnDragCircle;
+        private Button btnConnectorTest;
+        private Button btnAddCircles;
     }
 }

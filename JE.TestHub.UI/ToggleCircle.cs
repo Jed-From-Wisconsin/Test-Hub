@@ -40,14 +40,18 @@ namespace JE.TestHub.UI
             {
                 e.Graphics.FillEllipse(Brushes.Black, centerX - dotSize / 2, centerY - dotSize / 2, dotSize, dotSize);
             }
+        }
 
+        private void UpdateDisplay()
+        {
             txtTracker.Text = dotVisible ? "Dot is Visible" : "Dot is not Visible";
+            this.Invalidate();
         }
 
         private void btnToggle_Click(object? sender, EventArgs e)
         {
             dotVisible = !dotVisible;
-            this.Invalidate();
+            UpdateDisplay();
         }
 
         private void btnShow_Click(object? sender, EventArgs e)

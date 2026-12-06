@@ -34,5 +34,17 @@ namespace JE.TestHub.UI
             DragCircle dc = new DragCircle();
             dc.Show();
         }
+
+        private void btnAddCircle_Click(object sender, EventArgs e)
+        {
+            AddCircles ac = new AddCircles();
+            ac.Show();
+        }
+        private void btnConnect_Click(object sender, EventArgs e)
+        {
+            Connector connector = new Connector();
+            connector.Show();
+        }
+
     }
 }
