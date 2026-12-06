@@ -86,7 +86,14 @@ namespace JE.TestHub.UI
         {
             if (isDragging && selectedDot >= 0)
             {
-                circle[selectedDot] = new Point(e.X - dragOffset.X, e.Y - dragOffset.Y);
+                //Keep dot inside form
+                int newX = e.X - dragOffset.X;
+                int newY = e.Y - dragOffset.Y;
+
+                newX = Math.Max(0, Math.Min(newX, this.ClientSize.Width - dotSize));
+                newY = Math.Max(0, Math.Min(newY, this.ClientSize.Height - dotSize));
+
+                circle[selectedDot] = new Point(newX, newY);
                 this.Invalidate();
             }
         }

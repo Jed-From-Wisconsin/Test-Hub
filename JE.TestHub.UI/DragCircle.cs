@@ -78,6 +78,7 @@ namespace JE.TestHub.UI
         {
             if (isDragging)
             {
+                //Keep dot inside the form
                 int newX = e.X - dragOffset.X;
                 int newY = e.Y - dragOffset.Y;
 
