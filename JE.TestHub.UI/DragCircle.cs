@@ -12,7 +12,6 @@ namespace JE.TestHub.UI
     {
 
         private int dotSize = 100;
-        private int dotCount = 0;
         private Point dotPosition;
 
         private bool isDragging = false;
