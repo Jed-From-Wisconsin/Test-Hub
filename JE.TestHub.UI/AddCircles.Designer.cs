@@ -42,7 +42,6 @@
             txtDotLimit.Name = "txtDotLimit";
             txtDotLimit.Size = new Size(159, 39);
             txtDotLimit.TabIndex = 0;
-            txtDotLimit.TextChanged += txtDotLimit_TextChanged;
             // 
             // lblDotLimit
             // 
