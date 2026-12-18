@@ -123,7 +123,7 @@ namespace JE.TestHub.UI
 
         private int FindDot(Point mouse)
         {
-            //Check for dot by matching mousr position with dot coordinates in the list
+            //Check for dot by matching mouse position with dot coordinates in the list
             for (int i = circleCoords.Count - 1; i >= 0; i--)
             {
                 double dx = mouse.X - circleCoords[i].X;
