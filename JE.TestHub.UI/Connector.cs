@@ -10,6 +10,7 @@ namespace JE.TestHub.UI
     public partial class Connector : Form
     {
         private List<Point> circleCoords = new List<Point>();
+        //List of paired circles
         private List<(int, int)> connections = new List<(int, int)>();
         private int dotSize = 10;
         private int selectedDot = -1;
@@ -42,7 +43,7 @@ namespace JE.TestHub.UI
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
             e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
 
-            //Draw Lines
+            //Draw Connecting Lines
             using (Pen pen = new Pen(Color.Black, 2))
             {
                 foreach (var connection in connections)
