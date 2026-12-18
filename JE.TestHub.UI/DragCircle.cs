@@ -12,7 +12,7 @@ namespace JE.TestHub.UI
     {
 
         private int dotSize = 100;
-        private Point dotPosition;
+        private Point dotPosition; //Point is a structure given by System.Drawing, and stores X and Y coordinates
 
         private bool isDragging = false;
         private Point dragOffset;
@@ -20,16 +20,20 @@ namespace JE.TestHub.UI
         {
             InitializeComponent();
 
-            this.DoubleBuffered = true;
+            
+            this.DoubleBuffered = true; //Remove flickering
 
+            //Set up form
             this.ClientSize = new Size(500, 500);
             this.StartPosition = FormStartPosition.CenterScreen;
 
+            //Initialize Circle Position in center
             dotPosition = new Point(
                 (this.ClientSize.Width - dotSize) / 2,
                 (this.ClientSize.Height - dotSize) / 2
             );
 
+            //Connect mouse events
             this.MouseDown += DragCircle_MouseDown;
             this.MouseMove += DragCircle_MouseMove;
             this.MouseUp += DragCircle_MouseUp;
@@ -45,14 +49,15 @@ namespace JE.TestHub.UI
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
             e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
 
-            e.Graphics.FillEllipse(Brushes.Black, dotPosition.X, dotPosition.Y, dotSize, dotSize);
+            e.Graphics.FillEllipse(Brushes.Black, dotPosition.X, dotPosition.Y, dotSize, dotSize); //Place dot based on X and Y values in Point dotPosition
         }
 
-        private void DragCircle_MouseDown(object? sender, MouseEventArgs e)
+        private void DragCircle_MouseDown(object? sender, MouseEventArgs e) 
         {
             //Check if mouse was clicked inside the dot
             if (e.Button == MouseButtons.Left)
             {
+                //Create an invisible rectangle using circle's boundaries
                 Rectangle dotBounds = new Rectangle(
                     dotPosition.X,
                     dotPosition.Y,
@@ -60,11 +65,12 @@ namespace JE.TestHub.UI
                     dotSize
                     );
 
+                //Check if user clicked in rectangle
                 if (dotBounds.Contains(e.Location))
                 {
                     isDragging = true;
 
-                    //Remember where inside the dot was clicked
+                    //Note where user clicked circle
                     dragOffset = new Point(
                         e.X - dotPosition.X,
                         e.Y - dotPosition.Y
@@ -77,10 +83,11 @@ namespace JE.TestHub.UI
         {
             if (isDragging)
             {
-                //Keep dot inside the form
+                //Keep dot consistent with mouse
                 int newX = e.X - dragOffset.X;
                 int newY = e.Y - dragOffset.Y;
 
+                //Keep dot inside the form
                 newX = Math.Max(0, Math.Min(newX, this.ClientSize.Width - dotSize));
                 newY = Math.Max(0, Math.Min(newY, this.ClientSize.Height - dotSize));
 

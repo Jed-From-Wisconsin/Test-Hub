@@ -24,11 +24,12 @@ namespace JE.TestHub.UI
 
         private void ToggleCircle_Load(object? sender, EventArgs e)
         {
-
+            UpdateDisplay();
         }
 
         private void ToggleCircle_Paint(object? sender, PaintEventArgs e)
         {
+            //Draw dot
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
             e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
 
@@ -40,50 +41,51 @@ namespace JE.TestHub.UI
             {
                 e.Graphics.FillEllipse(Brushes.Black, centerX - dotSize / 2, centerY - dotSize / 2, dotSize, dotSize);
             }
+            //Every time the form is invalidated, the paint event is ran again and determines whether a circle is drawn.
         }
 
         private void UpdateDisplay()
-        {
-            txtTracker.Text = dotVisible ? "Dot is Visible" : "Dot is not Visible";
-            this.Invalidate();
+        {                                 //Value if true     //Value if false
+            txtTracker.Text = dotVisible ? "Dot is Visible" : "Dot is not Visible"; 
+            this.Invalidate(); //Repaint form
         }
 
         private void btnToggle_Click(object? sender, EventArgs e)
         {
-            dotVisible = !dotVisible;
+            dotVisible = !dotVisible; //set to whatever the opposite is
             UpdateDisplay();
         }
 
         private void btnShow_Click(object? sender, EventArgs e)
         {
             dotVisible = true;
-            this.Invalidate();
+            UpdateDisplay();
         }
 
         private void btnHide_Click(object? sender, EventArgs e)
         {
             dotVisible = false;
-            this.Invalidate();
+            UpdateDisplay();
         }
 
         private void ToggleCircle_KeyDown(object? sender, KeyEventArgs e)
         {
             bool isControlKey = e.KeyCode == Keys.ControlKey ||e.KeyCode == Keys.LControlKey || e.KeyCode == Keys.RControlKey;
 
-            if (isControlKey && !ctrlPressed)
+            if (isControlKey && !ctrlPressed) //Toggle dot visiblity
             {
                 ctrlPressed = true;
                 dotVisible = !dotVisible;
-                this.Invalidate();
+                UpdateDisplay();
             }
 
-            if (e.KeyCode == Keys.Space && !spacePressed)
+            if (e.KeyCode == Keys.Space && !spacePressed) //Hold down to affect
             {
                 spacePressed = true;
                 previousDotVisible = dotVisible;
 
                 dotVisible = !dotVisible;
-                this.Invalidate();
+                UpdateDisplay();
 
                 e.Handled = true;
             }
@@ -98,14 +100,14 @@ namespace JE.TestHub.UI
 
             if (e.KeyCode == Keys.Space && spacePressed)
             {
+                //Put circle back to its original state
                 spacePressed = false;
-                dotVisible = previousDotVisible;
+                dotVisible = previousDotVisible; 
 
-                this.Invalidate();
+                UpdateDisplay();
 
                 e.Handled = true;
             }
         }
-
     }
 }
