@@ -111,7 +111,6 @@ namespace JE.TestHub.UI
                 }
                 else
                 {
-                    selectedDot = -1;
                     selectedConnector = -1;
                     draggedDot = -1;
                 }
@@ -215,6 +214,15 @@ namespace JE.TestHub.UI
 
         private void Connector_KeyDown(object? sender, KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.Space)
+            {
+                selectedDot = -1;
+                selectedConnector = -1;
+                e.SuppressKeyPress = true;
+
+                Invalidate();
+            }
+
             if (e.KeyCode == Keys.Delete)
             {
                 // Delete selected dot
