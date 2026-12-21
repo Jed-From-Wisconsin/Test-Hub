@@ -9,9 +9,9 @@ namespace JE.TestHub.UI
 {
     public partial class Connector : Form
     {
-        private List<Point> circleCoords = new List<Point>();
+        private List<Point> circleCoords = new List<Point>(); //Store position of every dot
 
-        private List<(int, int)> connections = new List<(int, int)>();   //List of paired circles
+        private List<(int, int)> connections = new List<(int, int)>();//List of which dots are paired to each other
         private int dotSize = 10;
         private int selectedDot = -1;
         private int selectedConnector = -1;
@@ -27,6 +27,7 @@ namespace JE.TestHub.UI
             ClientSize = new Size(500, 500);
             StartPosition = FormStartPosition.CenterScreen;
 
+            //Mouse Handlers
             MouseDown += Connector_MouseDown;
             MouseDoubleClick += Connector_MouseDoubleClick;
             MouseMove += Connector_MouseMove;
@@ -34,29 +35,36 @@ namespace JE.TestHub.UI
 
             Paint += Connector_Paint;
 
+            //Keyboard Handlers
             KeyPreview = true;
             KeyDown += Connector_KeyDown;
             KeyUp += Connector_KeyUp;
         }
 
-        private void Connector_Paint(object? sender, PaintEventArgs e)
+        private void Connector_Paint(object? sender, PaintEventArgs e) //Dots and connections
         {
-            Graphics g = e.Graphics;
+            Graphics g = e.Graphics; //Establish drawing tool
+
+            //Improve graphical quality
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
             e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
 
-            //Draw Connecting Lines
-            for (int i = 0; i < connections.Count; i++)
+            //Connect dogs
+            for (int i = 0; i < connections.Count; i++) //For every connection in the list, run a loop
             {
-                var connection = connections[i];
+                var connection = connections[i]; //Retrieve Connection
 
-                Point a = circleCoords[connection.Item1];
-                Point b = circleCoords[connection.Item2];
+                //Assign circleCoords as a 'point' to determine where the line goes
+                //Note that 'Item' is a C# Default, and not user created
+                Point a = circleCoords[connection.Item1]; 
+                Point b = circleCoords[connection.Item2]; 
 
+                //Draw the lines using Pen object
+                //using "disposes" the Pen object when its code finishes
                 using (Pen pen = new Pen(
-                    i == selectedConnector ? Color.Red : Color.Black, 2))
+                    i == selectedConnector ? Color.Red : Color.Black, 2)) //If connector is selected, it's red. Otherwise, it's black
                 {
-                    g.DrawLine(pen, a, b);
+                    g.DrawLine(pen, a, b); //draw line using specific pen going from point a to point b
                 }
             }
 
@@ -74,49 +82,53 @@ namespace JE.TestHub.UI
 
         private void Connector_MouseDown(object? sender, MouseEventArgs e)
         {
-            int clickedDot = FindDot(e.Location);
+            int clickedDot = FindDot(e.Location); //Use method to check if a dot was clicked- return integer given to dot and assign it to an int
 
+            //If a dot was clicked
             if (clickedDot >= 0)
             {
-                if (ModifierKeys == Keys.Shift && selectedDot >= 0)
+                if (ModifierKeys == Keys.Shift && selectedDot >= 0) //Check if shift key held and at least one dot selected
                 {
-                    AddConnection(selectedDot, clickedDot);
+                    AddConnection(selectedDot, clickedDot); //Call method that adds connection, passing selectedDot and clickedDot values
 
+                    //Update selection and interaction states
                     selectedDot = clickedDot;
                     selectedConnector = -1;
                     draggedDot = -1;
                 }
-                else
+                else //If no key held or no dot selected
                 {
-                    selectedDot = clickedDot;
-                    selectedConnector = -1;
+                    selectedDot = clickedDot; //Select the clicked dot
+                    selectedConnector = -1; //Deselect currently selected dot
+                    draggedDot = clickedDot; //Mark currently clicked dot as being dragged
 
-                    draggedDot = clickedDot;
-
+                    //Distance between mouse's position and circle center
                     dragOffset = new Point(
                         e.X - circleCoords[clickedDot].X,
                         e.Y - circleCoords[clickedDot].Y
                     );
                 }
             }
-            else
+            else //If no dot clicked, check if a connected line was selected
             {
-                int clickedConnection = FindConnection(e.Location);
+                int clickedConnection = FindConnection(e.Location); //Trigger method to find connectors, passing mouse coordinates, then assign it to the int
 
-                if (clickedConnection >= 0)
+                if (clickedConnection >= 0) //If a connection was clicked
                 {
                     selectedDot = -1;
                     draggedDot = -1;
-                    selectedConnector = clickedConnection;
+                    selectedConnector = clickedConnection; //Assign it to selectedConnector
                 }
-                else
+                else //If nothing clicked
                 {
+                    //Deselected everything else
                     selectedConnector = -1;
+                    selectedDot = -1;
                     draggedDot = -1;
                 }
             }
 
-            Invalidate();
+            Invalidate(); //Redraw form
         }
         private void Connector_MouseDoubleClick(object? sender, MouseEventArgs e)
         {
