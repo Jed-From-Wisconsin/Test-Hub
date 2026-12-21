@@ -15,15 +15,11 @@ namespace JE.TestHub.UI
         private void InitializeComponent()
         {
             SuspendLayout();
-            // 
-            // Connector
-            // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(500, 500);
             Name = "Connector";
             Text = "Connector";
-            Load += Connector_Load;
             ResumeLayout(false);
         }
     }

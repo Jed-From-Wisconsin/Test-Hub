@@ -9,14 +9,16 @@ namespace JE.TestHub.UI
 {
     public partial class Connector : Form
     {
-        private List<Point> circleCoords = new List<Point>(); //Store position of every dot
-
-        private List<(int, int)> connections = new List<(int, int)>();//List of which dots are paired to each other
+        private List<Point> circleCoords = new List<Point>();
+        private List<(int, int)> connections = new List<(int, int)>();
         private int dotSize = 10;
         private int selectedDot = -1;
         private int selectedConnector = -1;
+        private int connectionStartDot = -1;
         private int draggedDot = -1;
         private Point dragOffset;
+        private bool isSpacePressed;
+
         public Connector()
         {
             InitializeComponent();
@@ -27,7 +29,6 @@ namespace JE.TestHub.UI
             ClientSize = new Size(500, 500);
             StartPosition = FormStartPosition.CenterScreen;
 
-            //Mouse Handlers
             MouseDown += Connector_MouseDown;
             MouseDoubleClick += Connector_MouseDoubleClick;
             MouseMove += Connector_MouseMove;
@@ -35,13 +36,12 @@ namespace JE.TestHub.UI
 
             Paint += Connector_Paint;
 
-            //Keyboard Handlers
             KeyPreview = true;
             KeyDown += Connector_KeyDown;
             KeyUp += Connector_KeyUp;
         }
 
-        private void Connector_Paint(object? sender, PaintEventArgs e) //Dots and connections
+        private void Connector_Paint(object? sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics; //Establish drawing tool
 
@@ -56,15 +56,14 @@ namespace JE.TestHub.UI
 
                 //Assign circleCoords as a 'point' to determine where the line goes
                 //Note that 'Item' is a C# Default, and not user created
-                Point a = circleCoords[connection.Item1]; 
-                Point b = circleCoords[connection.Item2]; 
+                Point a = circleCoords[connection.Item1];
+                Point b = circleCoords[connection.Item2];
 
                 //Draw the lines using Pen object
                 //using "disposes" the Pen object when its code finishes
-                using (Pen pen = new Pen(
-                    i == selectedConnector ? Color.Red : Color.Black, 2)) //If connector is selected, it's red. Otherwise, it's black
+                using (Pen pen = new Pen(i == selectedConnector ? Color.Red : Color.Black, 2)) //If connector is selected, it's red. Otherwise, it's black
                 {
-                    g.DrawLine(pen, a, b); //draw line using specific pen going from point a to point b
+                    g.DrawLine(pen, a, b);
                 }
             }
 
@@ -87,6 +86,8 @@ namespace JE.TestHub.UI
             //If a dot was clicked
             if (clickedDot >= 0)
             {
+                connectionStartDot = clickedDot;
+
                 if (ModifierKeys == Keys.Shift && selectedDot >= 0) //Check if shift key held and at least one dot selected
                 {
                     AddConnection(selectedDot, clickedDot); //Call method that adds connection, passing selectedDot and clickedDot values
@@ -105,8 +106,7 @@ namespace JE.TestHub.UI
                     //Distance between mouse's position and circle center
                     dragOffset = new Point(
                         e.X - circleCoords[clickedDot].X,
-                        e.Y - circleCoords[clickedDot].Y
-                    );
+                        e.Y - circleCoords[clickedDot].Y);
                 }
             }
             else //If no dot clicked, check if a connected line was selected
@@ -116,20 +116,22 @@ namespace JE.TestHub.UI
                 if (clickedConnection >= 0) //If a connection was clicked
                 {
                     selectedDot = -1;
+                    connectionStartDot = -1;
                     draggedDot = -1;
                     selectedConnector = clickedConnection; //Assign it to selectedConnector
                 }
                 else //If nothing clicked
                 {
-                    //Deselected everything else
-                    selectedConnector = -1;
+                    // Deselect the visible selection while retaining the connection start dot.
                     selectedDot = -1;
+                    selectedConnector = -1;
                     draggedDot = -1;
                 }
             }
 
             Invalidate(); //Redraw form
         }
+
         private void Connector_MouseDoubleClick(object? sender, MouseEventArgs e)
         {
             //If a button on the mouse was clicked that isn't the left button, do nothing
@@ -146,7 +148,6 @@ namespace JE.TestHub.UI
                 //Assign circleCoords as a 'point' to determine where the line goes
                 Point a = circleCoords[connection.Item1];
                 Point b = circleCoords[connection.Item2];
-
                 // Calculate midpoint of the connection
                 Point midpoint = new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2);
 
@@ -163,7 +164,8 @@ namespace JE.TestHub.UI
                 AddConnection(newDot, connection.Item2); //Connect new dot to original second dot
 
                 selectedConnector = -1;
-                selectedDot = newDot;
+                selectedDot = isSpacePressed ? -1 : newDot;
+                connectionStartDot = newDot;
             }
             else //If a dot was double clicked
             {
@@ -177,22 +179,22 @@ namespace JE.TestHub.UI
                     }
 
                     //Select clickedDot and deselect connector
-                    selectedDot = clickedDot; 
+                    selectedDot = clickedDot;
                     selectedConnector = -1;
                 }
                 else if (clickedConnection < 0) //If empty space was clicked
                 {
                     circleCoords.Add(e.Location); //Create new dot at mouse's location, add coordinates to the list
-
                     int newDot = circleCoords.Count - 1; //Retrieve index of newly created dot
 
-                    if (selectedDot >= 0) //If another dot already selected
+                    if (connectionStartDot >= 0) //If another dot already selected
                     {
-                        AddConnection(selectedDot, newDot); //Create a connection from the old dot to the new dot
+                        AddConnection(connectionStartDot, newDot); //Create a connection from the old dot to the new dot
                     }
 
                     //Select new dot, deselect any connection
-                    selectedDot = newDot;
+                    selectedDot = isSpacePressed ? -1 : newDot;
+                    connectionStartDot = newDot;
                     selectedConnector = -1;
                 }
             }
@@ -212,7 +214,7 @@ namespace JE.TestHub.UI
             // Keep circle inside form
             newX = Math.Max(dotSize, Math.Min(newX, ClientSize.Width - dotSize));
 
-            newY = Math.Max(dotSize, Math.Min(newY, ClientSize.Height - dotSize));
+            newY = Math.Max(dotSize,Math.Min(newY, ClientSize.Height - dotSize));
 
             circleCoords[draggedDot] = new Point(newX, newY);
 
@@ -229,7 +231,9 @@ namespace JE.TestHub.UI
             if (e.KeyCode == Keys.Space) //If user presses spacebar
             {
                 //Deselect dots and connector
+                isSpacePressed = true;
                 selectedDot = -1;
+                connectionStartDot = -1;
                 selectedConnector = -1;
                 e.SuppressKeyPress = true; //Prevent sounds and whatnot
 
@@ -244,13 +248,16 @@ namespace JE.TestHub.UI
                     circleCoords.RemoveAt(selectedDot); //Remove the dot that was selected from the list
 
                     connections.RemoveAll(c => c.Item1 == selectedDot || c.Item2 == selectedDot); //Remove all connections in the list that were attached to the deleted dot
-
-                    /*Go through every connection and make a new version of it 
+                    /*Go through every connection and make a new version of it
                     If the first dot's index is greater than the deleted dot's index, subtract one from it
-                    Otherwise, it will be left unchanged 
+                    Otherwise, it will be left unchanged
                     Logic applied to second dot */
-                    connections = connections.Select(c => (c.Item1 > selectedDot ? c.Item1 - 1 : c.Item1, c.Item2 > selectedDot ? c.Item2 - 1 : c.Item2 )).ToList();
-
+                    connections = connections.Select(c => (
+                        c.Item1 > selectedDot ? c.Item1 - 1 : c.Item1,
+                        c.Item2 > selectedDot ? c.Item2 - 1 : c.Item2)).ToList();
+                    connectionStartDot = connectionStartDot == selectedDot
+                        ? -1
+                        : connectionStartDot > selectedDot ? connectionStartDot - 1 : connectionStartDot;
                     selectedDot = -1;
                 }
 
@@ -258,7 +265,7 @@ namespace JE.TestHub.UI
                 {
                     connections.RemoveAt(selectedConnector); //Remove that connection from the connections list
 
-                    selectedConnector = -1; 
+                    selectedConnector = -1;
                 }
 
                 draggedDot = -1;
@@ -268,13 +275,8 @@ namespace JE.TestHub.UI
 
         private void Connector_KeyUp(object? sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.ControlKey)
-            {
-                selectedDot = -1;
-                draggedDot = -1;
-
-                Invalidate();
-            }
+            if (e.KeyCode == Keys.Space)
+                isSpacePressed = false;
         }
 
         private int FindDot(Point mouse) //Receive point of mouse coordinates
@@ -289,27 +291,11 @@ namespace JE.TestHub.UI
                 double distance = Math.Sqrt(dx * dx + dy * dy);
 
                 //If aligned, return that index
-                if (distance <= dotSize) 
+                if (distance <= dotSize)
                     return i;
             }
 
             return -1; //Return nothing
-        }
-
-        private void AddConnection(int a, int b) //Take in parameters from connections
-        {
-            //Prevent dot from connecting to self
-            if (a == b)
-                return;
-
-            //Prevent duplicate connections
-            bool exists = connections.Any(c => (c.Item1 == a && c.Item2 == b) || (c.Item1 == b && c.Item2 == a));
-
-            //If there are no connections, add one between these two coordianates
-            if (!exists)
-            {
-                connections.Add((a, b));
-            }
         }
 
         private int FindConnection(Point mouse) //Take mouse location
@@ -321,7 +307,6 @@ namespace JE.TestHub.UI
                 //Retrieve endpoint coordinates
                 Point a = circleCoords[connection.Item1];
                 Point b = circleCoords[connection.Item2];
-
                 //Calculate horizontal and vertical direction between endpoints
                 double dx = b.X - a.X;
                 double dy = b.Y - a.Y;
@@ -342,7 +327,6 @@ namespace JE.TestHub.UI
                 //Calculate closest point on the connection
                 double closestX = a.X + t * dx;
                 double closestY = a.Y + t * dy;
-
                 //Calculate distance between mouse and the closest point
                 double distanceX = mouse.X - closestX;
                 double distanceY = mouse.Y - closestY;
@@ -358,9 +342,22 @@ namespace JE.TestHub.UI
             return -1;
         }
 
-        private void Connector_Load(object sender, EventArgs e)
+        private void AddConnection(int a, int b) //Take in parameters from connections
         {
+            //Prevent dot from connecting to self
+            if (a == b)
+                return;
+
+            //Prevent duplicate connections
+            bool exists = connections.Any(c => (c.Item1 == a && c.Item2 == b) || (c.Item1 == b && c.Item2 == a));
+
+            //If there are no connections, add one between these two coordianates
+            if (!exists)
+            {
+                connections.Add((a, b));
+            }    
 
         }
+
     }
 }
