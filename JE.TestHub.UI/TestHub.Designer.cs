@@ -34,6 +34,7 @@
             btnDragCircle = new Button();
             btnConnectorTest = new Button();
             btnAddCircles = new Button();
+            btnGrid = new Button();
             SuspendLayout();
             // 
             // btnDrawCircle
@@ -102,11 +103,23 @@
             btnAddCircles.UseVisualStyleBackColor = true;
             btnAddCircles.Click += btnAddCircle_Click;
             // 
+            // btnGrid
+            // 
+            btnGrid.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnGrid.Location = new Point(189, 93);
+            btnGrid.Name = "btnGrid";
+            btnGrid.Size = new Size(171, 75);
+            btnGrid.TabIndex = 0;
+            btnGrid.Text = "Grid";
+            btnGrid.UseVisualStyleBackColor = true;
+            btnGrid.Click += btnGrid_Click;
+            // 
             // TestHub
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(901, 450);
+            Controls.Add(btnGrid);
             Controls.Add(btnConnectorTest);
             Controls.Add(btnAddCircles);
             Controls.Add(btnDragCircle);
@@ -127,5 +140,6 @@
         private Button btnDragCircle;
         private Button btnConnectorTest;
         private Button btnAddCircles;
+        private Button btnGrid;
     }
 }

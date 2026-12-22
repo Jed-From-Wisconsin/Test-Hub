@@ -46,5 +46,10 @@ namespace JE.TestHub.UI
             connector.Show();
         }
 
+        private void btnGrid_Click(object sender, EventArgs e)
+        {
+            GridStatic grid = new GridStatic();
+            grid.Show();
+        }
     }
 }
