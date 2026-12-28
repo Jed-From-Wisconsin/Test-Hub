@@ -35,6 +35,7 @@
             btnConnectorTest = new Button();
             btnAddCircles = new Button();
             btnGrid = new Button();
+            btnScrollable = new Button();
             SuspendLayout();
             // 
             // btnDrawCircle
@@ -114,11 +115,23 @@
             btnGrid.UseVisualStyleBackColor = true;
             btnGrid.Click += btnGrid_Click;
             // 
+            // btnScrollable
+            // 
+            btnScrollable.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnScrollable.Location = new Point(366, 93);
+            btnScrollable.Name = "btnScrollable";
+            btnScrollable.Size = new Size(171, 75);
+            btnScrollable.TabIndex = 0;
+            btnScrollable.Text = "Scrollable";
+            btnScrollable.UseVisualStyleBackColor = true;
+            btnScrollable.Click += btnScrollable_Click;
+            // 
             // TestHub
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(901, 450);
+            Controls.Add(btnScrollable);
             Controls.Add(btnGrid);
             Controls.Add(btnConnectorTest);
             Controls.Add(btnAddCircles);
@@ -141,5 +154,6 @@
         private Button btnConnectorTest;
         private Button btnAddCircles;
         private Button btnGrid;
+        private Button btnScrollable;
     }
 }

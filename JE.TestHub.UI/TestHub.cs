@@ -51,5 +51,11 @@ namespace JE.TestHub.UI
             GridStatic grid = new GridStatic();
             grid.Show();
         }
+
+        private void btnScrollable_Click(object sender, EventArgs e)
+        {
+            Scrollable scrollable = new Scrollable();
+            scrollable.Show();
+        }
     }
 }
