@@ -86,7 +86,7 @@ namespace JE.TestHub.UI
         private void btnEnter_Click(object sender, EventArgs e)
         {
             string xText = txtXCoords.Text.Replace("X:", "").Trim();
-            string yText = txtXCoords.Text.Replace("Y:", "").Trim();
+            string yText = txtYCoords.Text.Replace("Y:", "").Trim();
 
             if (int.TryParse(xText, out int x) && int.TryParse(yText, out int y))
             {
@@ -94,7 +94,7 @@ namespace JE.TestHub.UI
                 scrollY = y * gridSize;
 
                 offsetX = Wrap(-scrollX);
-                offsetX = Wrap(-scrollY);
+                offsetY = Wrap(-scrollY);
 
                 UpdateCoordinates();
                 Invalidate();
