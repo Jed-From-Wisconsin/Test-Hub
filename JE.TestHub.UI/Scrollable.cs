@@ -6,6 +6,12 @@ using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
 
+/*
+ To-Do:
+Zoom functionality
+If X:/Y: removed from textbox, put it back in- or prevent its removal entirely
+ */
+
 namespace JE.TestHub.UI
 {
     public partial class Scrollable : Form
