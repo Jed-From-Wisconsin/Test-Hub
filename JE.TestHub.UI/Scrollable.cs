@@ -8,8 +8,7 @@ using System.Windows.Forms;
 
 /*
  To-Do:
-Zoom functionality
-If X:/Y: removed from textbox, put it back in- or prevent its removal entirely
+Add Comments for documentation
  */
 
 namespace JE.TestHub.UI
@@ -22,8 +21,8 @@ namespace JE.TestHub.UI
         private Point lastOrigin;  // previous screen position of the client area
         private Size lastSize;     // previous client size
         private bool tracking = false;
-        private int scrollX = 0;
-        private int scrollY = 0;
+        private double scrollX = 0;
+        private double scrollY = 0;
         private bool isDragging = false;
         private Point lastMousePosition;
 
@@ -39,6 +38,45 @@ namespace JE.TestHub.UI
             this.DoubleBuffered = true;
 
             this.BackColor = Color.White;
+
+            //Keep controls on top right
+            txtXCoords.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            txtYCoords.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnEnter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+
+            txtXCoords.Click += CoordinateTextBox_Click;
+            txtYCoords.Click += CoordinateTextBox_Click;
+
+            txtXCoords.KeyDown += CoordinateTextBox_KeyDown;
+            txtYCoords.KeyDown += CoordinateTextBox_KeyDown;
+        }
+
+        private void CoordinateTextBox_Click(object? sender, EventArgs e)
+        {
+            if (sender is not TextBox txt)
+                return;
+
+            if (txt.SelectionStart < 3)
+            {
+                txt.SelectionStart = 3;
+            }
+        }
+
+        private void CoordinateTextBox_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (sender is not TextBox txt)
+                return;
+
+            if (txt.SelectionLength > 0 && txt.SelectionStart < 3)
+            {
+                txt.SelectionStart = 3;
+                txt.SelectionLength = 0;
+            }
+
+            if (e.KeyCode == Keys.Back && txt.SelectionStart <= 3)
+            {
+                e.SuppressKeyPress = true;
+            }
         }
 
         protected override void OnShown(EventArgs e) //Insert own code into the method built into the WinForms 'Form' class
@@ -94,13 +132,13 @@ namespace JE.TestHub.UI
             string xText = txtXCoords.Text.Replace("X:", "").Trim();
             string yText = txtYCoords.Text.Replace("Y:", "").Trim();
 
-            if (int.TryParse(xText, out int x) && int.TryParse(yText, out int y))
+            if (double.TryParse(xText, out double x) && double.TryParse(yText, out double y))
             {
                 scrollX = x * gridSize;
                 scrollY = y * gridSize;
 
-                offsetX = Wrap(-scrollX);
-                offsetY = Wrap(-scrollY);
+                offsetX = Wrap((int)Math.Round(-scrollX));
+                offsetY = Wrap((int)Math.Round(-scrollY));
 
                 UpdateCoordinates();
                 Invalidate();
@@ -134,8 +172,8 @@ namespace JE.TestHub.UI
                 scrollX -= deltaX;
                 scrollY -= deltaY;
 
-                offsetX = Wrap(-scrollX);
-                offsetY = Wrap(-scrollY);
+                offsetX = Wrap((int)Math.Round(-scrollX));
+                offsetY = Wrap((int)Math.Round(-scrollY));
 
                 lastMousePosition = e.Location;
 
@@ -180,11 +218,11 @@ namespace JE.TestHub.UI
 
         private void UpdateCoordinates()
         {
-            int x = (int)Math.Floor((double)scrollX / gridSize);
-            int y = (int)Math.Floor((double)scrollY / gridSize);
+            double x = scrollX / gridSize;
+            double y = scrollY / gridSize;
 
-            txtXCoords.Text = $"X: {x}";
-            txtYCoords.Text = $"Y: {y}";
+            txtXCoords.Text = $"X: {x:F3}";
+            txtYCoords.Text = $"Y: {y:F3}";
         }
 
         private void Scrollable_Load(object sender, EventArgs e)
