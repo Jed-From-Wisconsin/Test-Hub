@@ -6,25 +6,20 @@ using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
 
-/*
- To-Do:
-Add Comments for documentation
- */
-
 namespace JE.TestHub.UI
 {
     public partial class Scrollable : Form
     {
-        private int gridSize = 40;
+        private int gridSize = 40; //Spacing between grid lines
         private int offsetX = 0;   // position of the first vertical line
         private int offsetY = 0;   // position of the first horizontal line
         private Point lastOrigin;  // previous screen position of the client area
         private Size lastSize;     // previous client size
-        private bool tracking = false;
-        private double scrollX = 0;
-        private double scrollY = 0;
-        private bool isDragging = false;
-        private Point lastMousePosition;
+        private bool tracking = false; // If program should track changes to form size and position
+        private double scrollX = 0; //Current vertical scrolling position
+        private double scrollY = 0; //Current Horizontal scrolling position
+        private bool isDragging = false; //If user is dragging grid with mouse
+        private Point lastMousePosition; //Store mouse's previous position
 
         public Scrollable()
         {
@@ -37,13 +32,14 @@ namespace JE.TestHub.UI
             this.ResizeRedraw = true;
             this.DoubleBuffered = true;
 
-            this.BackColor = Color.White;
+            this.BackColor = Color.White; //Background color
 
             //Keep controls on top right
             txtXCoords.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             txtYCoords.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnEnter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 
+            //Event handlers
             txtXCoords.Click += CoordinateTextBox_Click;
             txtYCoords.Click += CoordinateTextBox_Click;
 
@@ -53,12 +49,14 @@ namespace JE.TestHub.UI
 
         private void CoordinateTextBox_Click(object? sender, EventArgs e)
         {
+            //
             if (sender is not TextBox txt)
                 return;
 
-            if (txt.SelectionStart < 3)
+            //Prevent user from editing textbox coords
+            if (txt.SelectionStart < 3)     //If the user clicks on any of the first three characters in a textbox
             {
-                txt.SelectionStart = 3;
+                txt.SelectionStart = 3;     //Move cursor to third position
             }
         }
 
@@ -67,15 +65,16 @@ namespace JE.TestHub.UI
             if (sender is not TextBox txt)
                 return;
 
+            //Check if certain text has been selected
             if (txt.SelectionLength > 0 && txt.SelectionStart < 3)
             {
-                txt.SelectionStart = 3;
-                txt.SelectionLength = 0;
+                txt.SelectionStart = 3;     //Move cursor to 3rd position
+                txt.SelectionLength = 0;    //Deselect current text selection
             }
 
             if (e.KeyCode == Keys.Back && txt.SelectionStart <= 3)
             {
-                e.SuppressKeyPress = true;
+                e.SuppressKeyPress = true;  //Prevent backspacing of first three characters
             }
         }
 
@@ -129,14 +128,17 @@ namespace JE.TestHub.UI
 
         private void btnEnter_Click(object sender, EventArgs e)
         {
+            //Remove irrelevant letters and whitespace
             string xText = txtXCoords.Text.Replace("X:", "").Trim();
             string yText = txtYCoords.Text.Replace("Y:", "").Trim();
 
-            if (double.TryParse(xText, out double x) && double.TryParse(yText, out double y))
+            if (double.TryParse(xText, out double x) && double.TryParse(yText, out double y)) //Check if both coordinates may be converted into numbers
             {
+                //Convert textbox coordinates into scrolling distances
                 scrollX = x * gridSize;
                 scrollY = y * gridSize;
 
+                //Calculate grid offsets
                 offsetX = Wrap((int)Math.Round(-scrollX));
                 offsetY = Wrap((int)Math.Round(-scrollY));
 
@@ -156,25 +158,31 @@ namespace JE.TestHub.UI
             if (e.Button == MouseButtons.Left)
             {
                 isDragging = true;
-                lastMousePosition = e.Location;
-                Cursor = Cursors.Hand;
+                lastMousePosition = e.Location; //Set mouse's position when the user clicks the left mouse button
+                Cursor = Cursors.Hand;          //Change mouse cursor to a hand while dragging
             }
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            if (isDragging)
+
+            if (isDragging) //When left button pressed on form, isDragging set to true
             {
+                //How far the mouse has moved since previous recorded position
+                // e.X/Y represents current position
                 int deltaX = e.X - lastMousePosition.X;
                 int deltaY = e.Y - lastMousePosition.Y;
 
+                //Subtract mouse movement from grid's current scrolling position
                 scrollX -= deltaX;
                 scrollY -= deltaY;
 
+                //Recalculate grid line offsets
                 offsetX = Wrap((int)Math.Round(-scrollX));
                 offsetY = Wrap((int)Math.Round(-scrollY));
 
+                //Update to current mouse position
                 lastMousePosition = e.Location;
 
                 UpdateCoordinates();
@@ -186,10 +194,10 @@ namespace JE.TestHub.UI
         {
             base.OnMouseUp(e);
 
-            if (e.Button == MouseButtons.Left)
+            if (e.Button == MouseButtons.Left) //When left button no longer held
             {
                 isDragging = false;
-                Cursor = Cursors.Default;
+                Cursor = Cursors.Default; //Switch cursor to default pointer
             }
         }
 
@@ -218,9 +226,11 @@ namespace JE.TestHub.UI
 
         private void UpdateCoordinates()
         {
+            //Convert scrolling distances into coordinates
             double x = scrollX / gridSize;
             double y = scrollY / gridSize;
 
+            //Assign formatted string to textboxes
             txtXCoords.Text = $"X: {x:F3}";
             txtYCoords.Text = $"Y: {y:F3}";
         }
